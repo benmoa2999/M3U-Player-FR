@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
         val main = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8)) }
         val modes = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(dp(2)) }
         modes.addView(action("▣  MODE CINÉMA") { cinemaMode = true; section = "Films"; selectedGroup = null; refreshList() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        setPadding(dp(8), dp(8), dp(8), dp(8))        modes.addView(action("▣  MODE TÉLÉVISION") { cinemaMode = false; section = "Chaînes TV"; selectedGroup = null; refreshList() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        setPadding(dp(8), dp(8), dp(8), dp(8)))modes.addView(action("▣  MODE TÉLÉVISION") { cinemaMode = false; section = "Chaînes TV"; selectedGroup = null; refreshList() }, LinearLayout.LayoutParams(0, dp(44), 1f))
         setPadding(dp(2), dp(2), dp(2), dp(2))
        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         urlInput = EditText(this).apply { hint = "Lien de playlist M3U / M3U8 (http ou https)"; setSingleLine(true); textSize = 13f; setTextColor(WHITE); setHintTextColor(MUTED) }
