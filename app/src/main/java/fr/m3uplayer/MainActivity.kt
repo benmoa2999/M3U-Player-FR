@@ -284,24 +284,28 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // Lecture en flux : évite de charger toute une grosse playlist en mémoire.
     private fun loadPlaylist(link: String) {
         status.text = "Chargement de la playlist…"
         thread {
+            var connection: HttpURLConnection? = null
             try {
-                val connection = URL(link).openConnection() as HttpURLConnection
-                connection.connectTimeout = 15000
-                connection.readTimeout = 30000
+                connection = URL(link).openConnection() as HttpURLConnection
+                connection.connectTimeout = 20000
+                connection.readTimeout = 45000
                 connection.instanceFollowRedirects = true
-                connection.setRequestProperty("User-Agent", "M3UPlayerFR/2.0")
-                val data = connection.inputStream.bufferedReader(Charsets.UTF_8).use {
-                    it.readText()
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) M3UPlayerFR/2.1")
+                connection.setRequestProperty("Accept", "*/*")
+                val parsed = connection.inputStream.bufferedReader(Charsets.UTF_8).use {
+                    parseM3u(it)
                 }
-                connection.disconnect()
-                acceptPlaylist(data, link)
+                acceptPlaylist(parsed, link)
             } catch (e: Exception) {
                 runOnUiThread {
-                    status.text = "Chargement impossible : ${e.localizedMessage ?: "erreur réseau"}"
+                    status.text = "Chargement impossible : ${e.localizedMessage ?: "vérifie le lien et Internet"}"
                 }
+            } finally {
+                connection?.disconnect()
             }
         }
     }
@@ -310,10 +314,10 @@ class MainActivity : AppCompatActivity() {
         status.text = "Lecture du fichier…"
         thread {
             try {
-                val data = contentResolver.openInputStream(uri)
-                    ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                val parsed = contentResolver.openInputStream(uri)
+                    ?.bufferedReader(Charsets.UTF_8)?.use { parseM3u(it) }
                     ?: throw IllegalStateException("Fichier inaccessible")
-                acceptPlaylist(data, null)
+                acceptPlaylist(parsed, null)
             } catch (e: Exception) {
                 runOnUiThread {
                     status.text = "Impossible de lire ce fichier : ${e.localizedMessage ?: "erreur"}"
@@ -322,11 +326,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun acceptPlaylist(data: String, source: String?) {
-        val parsed = parseM3u(data)
+    private fun acceptPlaylist(parsed: List<Channel>, source: String?) {
         runOnUiThread {
             if (parsed.isEmpty()) {
-                status.text = "Aucune adresse vidéo trouvée. Vérifie le fichier M3U."
+                status.text = "Aucune adresse vidéo trouvée. Vérifie que le lien donne directement une playlist M3U."
                 return@runOnUiThread
             }
             allItems.clear()
@@ -339,28 +342,28 @@ class MainActivity : AppCompatActivity() {
             section = "Accueil"
             selectedGroup = null
             refreshList()
-            status.text = "Playlist chargée : ${parsed.size} éléments maximum. Pour éviter un plantage, cette version limite la liste à 300 entrées."
+            status.text = "Playlist chargée : ${parsed.size} élément(s)."
         }
     }
 
-    private fun parseM3u(data: String): List<Channel> {
+    private fun parseM3u(reader: java.io.BufferedReader): List<Channel> {
         val result = mutableListOf<Channel>()
         var name = "Vidéo"
         var group = "Chaînes"
-        data.lineSequence().forEach { raw ->
+        val groupRegex = Regex("""group-title="([^"]*)"""", RegexOption.IGNORE_CASE)
+        reader.lineSequence().forEach { raw ->
             val line = raw.trim().removePrefix("\uFEFF")
             if (line.startsWith("#EXTINF", ignoreCase = true)) {
                 name = line.substringAfter(',', "Vidéo").trim().ifBlank { "Vidéo" }
-                group = Regex("""group-title="([^"]*)"""", RegexOption.IGNORE_CASE)
-                    .find(line)?.groupValues?.get(1) ?: "Chaînes"
+                group = groupRegex.find(line)?.groupValues?.get(1) ?: "Chaînes"
             } else if (
                 line.isNotEmpty() && !line.startsWith("#") &&
-                (line.startsWith("http://") || line.startsWith("https://"))
+                (line.startsWith("http://", true) || line.startsWith("https://", true))
             ) {
-                if (result.size >= 300) return result
                 result.add(Channel(name, line, group))
                 name = "Vidéo"
                 group = "Chaînes"
+                if (result.size >= 100000) return@forEach
             }
         }
         return result
