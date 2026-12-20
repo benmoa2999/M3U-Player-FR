@@ -339,7 +339,7 @@ class MainActivity : AppCompatActivity() {
             section = "Accueil"
             selectedGroup = null
             refreshList()
-            status.text = "Playlist chargée : ${parsed.size} élément(s)."
+            status.text = "Playlist chargée : ${parsed.size} éléments maximum. Pour éviter un plantage, cette version limite la liste à 300 entrées."
         }
     }
 
@@ -357,6 +357,7 @@ class MainActivity : AppCompatActivity() {
                 line.isNotEmpty() && !line.startsWith("#") &&
                 (line.startsWith("http://") || line.startsWith("https://"))
             ) {
+                if (result.size >= 300) return result
                 result.add(Channel(name, line, group))
                 name = "Vidéo"
                 group = "Chaînes"
