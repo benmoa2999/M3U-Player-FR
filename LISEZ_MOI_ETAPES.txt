@@ -1,0 +1,10 @@
+ETAPE POUR TERMINER LA COMPILATION SUR GITHUB
+
+1. Décompressez cette archive.
+2. Envoyez sur GitHub les éléments visibles du projet : app, build.gradle.kts, gradle.properties, settings.gradle.kts et README_FR.txt.
+3. Sur la page principale du dépôt GitHub, cliquez sur « creating a new file ».
+4. Dans le nom du fichier, saisissez exactement : .github/workflows/build-apk.yml
+5. Ouvrez le fichier WORKFLOW_GITHUB_A_COPIER.txt, copiez tout son contenu et collez-le dans GitHub.
+6. Cliquez sur « Commit changes ». GitHub lancera alors la compilation.
+
+IMPORTANT : ce projet produit une APK de test basique. Il ne correspond pas encore à toutes les fonctions avancées visibles sur la maquette. La connexion VPN passe par l'application Proton VPN et nécessite une validation de l'utilisateur.
