@@ -92,16 +92,13 @@ class MainActivity : AppCompatActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(10)); setBackgroundColor(BG)
         }
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8)) }
-        header.addView(label("▶  M3U Player FR", 24f), LinearLayout.LayoutParams(0, dp(48), 1f))
+        setPadding(dp(8), dp(8), dp(8), dp(8))        header.addView(label("▶  M3U Player FR", 24f), LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(label("NVIDIA SHIELD TV 4K", 13f, BLUE))
         root.addView(header)
 
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4)); setBackgroundColor(PANEL) }
-        val menu = listOf("⌂  Accueil", "▣  Chaînes TV", "▧  Films", "▤  Séries", "★  Favoris", "⌕  Recherche", "＋  Ajouter playlist", "⚙  Paramètres", "ⓘ  À propos")
-        menu.forEach { item ->
-            side.addView(action(item) {
+        setPadding(dp(4), dp(4), dp(4), dp(4))            side.addView(action(item) {
                 section = item.substringAfter("  ")
                 selectedGroup = null
                 if (section == "Recherche") searchInput.requestFocus()
@@ -116,11 +113,9 @@ class MainActivity : AppCompatActivity() {
         val main = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8)) }
         val modes = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(dp(2)) }
         modes.addView(action("▣  MODE CINÉMA") { cinemaMode = true; section = "Films"; selectedGroup = null; refreshList() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        modes.addView(action("⇄") { cinemaMode = !cinemaMode; section = if (cinemaMode) "Films" else "Chaînes TV"; selectedGroup = null; refreshList() })
-        modes.addView(action("▣  MODE TÉLÉVISION") { cinemaMode = false; section = "Chaînes TV"; selectedGroup = null; refreshList() }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        main.addView(modes)
-
-        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        setPadding(dp(8), dp(8), dp(8), dp(8))        modes.addView(action("▣  MODE TÉLÉVISION") { cinemaMode = false; section = "Chaînes TV"; selectedGroup = null; refreshList() }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        setPadding(dp(2), dp(2), dp(2), dp(2))
+       val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         urlInput = EditText(this).apply { hint = "Lien de playlist M3U / M3U8 (http ou https)"; setSingleLine(true); textSize = 13f; setTextColor(WHITE); setHintTextColor(MUTED) }
         controls.addView(urlInput, LinearLayout.LayoutParams(0, dp(48), 1f))
         controls.addView(action("Charger") { val u = urlInput.text.toString().trim(); if (u.startsWith("http://") || u.startsWith("https://")) loadPlaylist(u) else status.text = "Entre un lien http:// ou https:// valide." })
